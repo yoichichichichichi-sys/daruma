@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>クレー落とし</title>
+<meta name="claude:search" content="クレー射撃と落ち物パズルを合わせたブラウザゲーム。飛んでくるクレーを撃つと真下に落ちて積み上がり、横一列そろうと消える。パンツ、鳥、だるま、UFOなども飛んでくるが、得点になるのはクレーだけ。青空の射撃場を描いたイラスト調。Clay shooting meets Tetris, falling block puzzle, arcade shooter.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0c3440;--clay:#f2561d;--paper:#fff8e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#38b3c9;color:var(--ink);font:500 16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+header{position:fixed;inset:0 0 auto;height:64px;padding:0 max(12px,calc(50% - 330px));display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;pointer-events:none}
+header div{display:grid;line-height:1.15;font-size:13px;white-space:nowrap}
+header b{font:400 22px/1.1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-variant-numeric:tabular-nums}
+header div:first-child{flex:1}
+header i{display:inline-block;height:18px;vertical-align:middle}
+header span{display:flex;align-items:center}#shells{height:24px}#shells i{width:9px;margin-right:4px;border-radius:3px 3px 1px 1px;background:linear-gradient(#e23a3a 68%,#f1c04a 68%)}
+#miss{height:24px}#miss i{width:9px;height:9px;margin-right:3px;border-radius:50%;background:#ffffff40}
+#miss i.on{background:#ffb327}#shells i.off{opacity:.2}
+header button{pointer-events:auto;flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#ffffff1f;color:#fff;cursor:pointer;padding:10px}
+header button svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#mute[aria-pressed=true] .wave{display:none}#mute[aria-pressed=false] .cross{display:none}
+button:focus-visible{outline:3px solid #ffb327;outline-offset:3px}
+#panel{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(400px,calc(100% - 28px));max-height:calc(100% - 84px);overflow:auto;background:var(--paper);border-radius:18px;padding:20px 22px;box-shadow:0 8px 0 #0c344066;text-align:center}
+#panel[hidden]{display:none}
+h1{margin:0 0 8px;font:400 38px/1.05 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;text-wrap:balance}
+#panel ul{margin:0 0 16px;padding:0;list-style:none;text-align:left;display:grid;gap:7px;line-height:1.4}
+#panel li{padding-left:22px;position:relative}
+#panel li::before{content:"";position:absolute;left:0;top:5px;width:13px;height:13px;border-radius:50%;background:var(--clay);box-shadow:inset 0 0 0 3px var(--clay),inset 0 0 0 4.5px #a93208}
+#result{margin:0 0 14px;font-size:17px}
+#go{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--clay);color:#fff;font:400 20px "Dela Gothic One","M PLUS Rounded 1c",sans-serif;box-shadow:0 5px 0 #a93208;cursor:pointer}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 #a93208}
+@media(max-width:480px){header{gap:10px}header b{font-size:18px}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="ゲーム画面。飛んでくる標的をクリックまたはタップで撃つ"></canvas>
+<header>
+  <div>得点<b id="score">0</b></div>
+  <div>消した列<b id="lines">0</b></div>
+  <div>弾<span id="shells"><i></i><i></i></span></div>
+  <div>逃した数<span id="miss"><i></i><i></i><i></i><i></i><i></i></span></div>
+  <button id="mute" aria-label="消音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M17 9c1.5 2 1.5 4 0 6"/><path class="cross" d="M17 9.5l4 5m0-5l-4 5"/></svg></button>
+  <button id="pause" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</header>
+<section id="panel">
+  <h1 id="title">クレー落とし</h1>
+  <p id="result" hidden></p>
+  <ul id="rules">
+    <li>クレーを撃つと、その位置からまっすぐ落ちて積もります。</li>
+    <li>横一列そろうと消えます。点になるのはクレーだけです。</li>
+    <li>パンツや鳥も撃つと積もります。0点の穴埋め役です。</li>
+    <li>クレーを5回逃すと、下から土が1段せり上がります。</li>
+  </ul>
+  <button id="go">撃ちはじめる</button>
+</section>
+<script src="logic.js"></script>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
