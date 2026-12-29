@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>からだ記録ノート</title>
+<meta name="claude:search" content="体重・水分量・おしっこの回数・外食の有無を1日ごとに入力して管理する記録アプリ。ボタンで水分や回数を足すと画面の水位が上がり、下のグラフと一覧でこれまでの変化を振り返れる。水色の画面。体重管理、健康日記、水分トラッカー。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 1. 今日の入力 -->
+<header class="tank">
+  <div id="water-fill"><svg viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q150-6 300 12T600 12T900 12T1200 12V24H0Z"/></svg></div>
+  <div class="wrap">
+    <div class="top">
+      <h1>からだ記録ノート</h1>
+      <p id="status" role="status">読み込み中…</p>
+      <button id="retry" hidden>もう一度保存</button>
+    </div>
+    <nav class="days" aria-label="日付を選ぶ">
+      <button id="prev" aria-label="前の日">‹</button>
+      <input id="date" type="date" aria-label="記録する日">
+      <button id="next" aria-label="次の日">›</button>
+      <button id="today">今日へ</button>
+    </nav>
+    <fieldset id="form" disabled>
+      <legend class="sr">この日の記録</legend>
+      <section>
+        <h2><label for="weight">体重</label></h2>
+        <p class="big"><input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="--.-"><span>kg</span></p>
+        <p class="btns"><button data-weight="-0.1">−0.1</button><button data-weight="0.1">＋0.1</button></p>
+        <p id="weight-note" class="note"></p>
+      </section>
+      <section>
+        <h2>水分量</h2>
+        <p class="big"><output id="water">0</output><span>mL</span></p>
+        <p class="btns"><button data-water="100">＋100</button><button data-water="200">＋200</button><button data-water="500">＋500</button><button data-water="-100" aria-label="100ミリリットル減らす">−100</button></p>
+        <p class="note"><label for="goal">1日の目安</label> <input id="goal" type="text" inputmode="numeric" autocomplete="off"> mL<span id="goal-note"></span></p>
+      </section>
+      <section>
+        <h2>おしっこ</h2>
+        <p class="big"><output id="pee">0</output><span>回</span></p>
+        <p class="btns"><button data-pee="1" class="wide">＋1回</button><button data-pee="-1" aria-label="1回減らす">−1</button></p>
+      </section>
+      <section>
+        <h2>外食</h2>
+        <p class="btns choice"><button data-out="true" aria-pressed="false">した</button><button data-out="false" aria-pressed="false">してない</button></p>
+        <p class="note">もう一度押すと未入力に戻ります</p>
+      </section>
+    </fieldset>
+    <p class="tools"><button id="undo" disabled>元に戻す</button><button id="clear" disabled>この日の記録を消す</button></p>
+  </div>
+</header>
+
+<!-- 2. ふりかえり -->
+<main class="wrap">
+  <div class="head"><h2>ふりかえり</h2>
+    <p class="btns choice"><button data-range="14" aria-pressed="true">2週間</button><button data-range="30" aria-pressed="false">30日</button><button data-range="90" aria-pressed="false">90日</button></p></div>
+  <p id="empty">まだ記録がありません。上で今日の分を入力すると、ここにグラフと一覧が出ます。</p>
+  <div id="review" hidden>
+    <svg id="chart" role="img" aria-label="体重・水分量・おしっこの回数・外食の推移。数値は下の一覧にあります"></svg>
+    <h3>外食と翌日の体重</h3>
+    <dl id="compare"></dl>
+    <h3>記録の一覧</h3>
+    <table><thead><tr><th>日付</th><th>体重 kg</th><th>水分 mL</th><th>回数</th><th>外食</th></tr></thead><tbody id="rows"></tbody></table>
+    <button id="more" hidden>もっと見る</button>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
